@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "LyricStudio_Pro_Flat.zip"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,11 +24,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Prepare Android project from supplied ZIP
+      - name: Extract supplied Android project
         shell: bash
         run: |
+          set -euo pipefail
           test -f LyricStudio_Pro_Flat.zip
-          mkdir -p source app/src/main/java/com/lyricstudio/allinone app/src/main/assets/www .github/workflows
+          mkdir -p source app/src/main/java/com/lyricstudio/allinone app/src/main/assets/www
           unzip -q LyricStudio_Pro_Flat.zip -d source
           cp source/build.gradle.kts ./build.gradle.kts
           cp source/settings.gradle.kts ./settings.gradle.kts
@@ -44,7 +47,7 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: LyricStudio-APK
